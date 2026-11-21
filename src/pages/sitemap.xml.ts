@@ -4,7 +4,8 @@ import { blogPosts, projects } from '../db/schema';
 import { eq } from 'drizzle-orm';
 
 export const GET: APIRoute = async () => {
-  const siteUrl = process.env.PUBLIC_SITE_URL || 'https://mgentaarya.my.id';
+  const envUrl = process.env.PUBLIC_SITE_URL || 'https://mgentaarya.my.id';
+  const siteUrl = envUrl.replace('://www.', '://').replace(/\/$/, '');
 
   let posts: any[] = [];
   let projectItems: any[] = [];
