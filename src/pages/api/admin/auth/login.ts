@@ -10,8 +10,39 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password wajib diisi'),
 });
 
+// Simple in-memory rate limiter (per IP, max 5 failed attempts per 15 minutes)
+const MAX_ATTEMPTS = 5;
+const WINDOW_MS = 15 * 60 * 1000;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function getClientIp(request: Request): string {
+  return (
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    'unknown'
+  );
+}
+
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
+    const clientIp = getClientIp(request);
+    const now = Date.now();
+    const record = loginAttempts.get(clientIp);
+
+    if (record && now < record.resetAt && record.count >= MAX_ATTEMPTS) {
+      const retryAfterSec = Math.ceil((record.resetAt - now) / 1000);
+      return new Response(
+        JSON.stringify({ error: 'Terlalu banyak percobaan login. Silakan coba lagi nanti.' }),
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json',
+            'Retry-After': String(retryAfterSec),
+          },
+        }
+      );
+    }
+
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);
 
@@ -26,7 +57,17 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
 
+    const recordFailedAttempt = () => {
+      const current = loginAttempts.get(clientIp);
+      if (!current || now >= current.resetAt) {
+        loginAttempts.set(clientIp, { count: 1, resetAt: now + WINDOW_MS });
+      } else {
+        current.count += 1;
+      }
+    };
+
     if (!user) {
+      recordFailedAttempt();
       return new Response(JSON.stringify({ error: 'Kredensial tidak valid' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' },
@@ -35,11 +76,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const isMatch = await verifyPassword(password, user.passwordHash);
     if (!isMatch) {
+      recordFailedAttempt();
       return new Response(JSON.stringify({ error: 'Kredensial tidak valid' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' },
       });
     }
+
+    // Reset attempts on successful login
+    loginAttempts.delete(clientIp);
 
     const token = await createSessionToken({
       userId: user.id,
