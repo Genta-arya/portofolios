@@ -676,8 +676,8 @@ const shareUrl = `${resolvedSiteUrl}/article/${post.slug}`;
 
           if (e.clipboardData) {
             e.clipboardData.setData('text/plain', copyContent);
-          } else if ((window as any).clipboardData) {
-            (window as any).clipboardData.setData('Text', copyContent);
+          } else if (window.clipboardData) {
+            window.clipboardData.setData('Text', copyContent);
           }
         }
       });
