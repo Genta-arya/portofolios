@@ -762,8 +762,6 @@ const shareUrl = `${resolvedSiteUrl}/article/${post.slug}`;
     });
 
     if (articleContainer) {
-      articleContainer.style.userSelect = 'none';
-      articleContainer.style.webkitUserSelect = 'none';
       articleContainer.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
