@@ -1,8 +1,13 @@
 import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 
+const rawSecret = process.env.JWT_SECRET;
+if (!rawSecret && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET environment variable must be set in production');
+}
+
 const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'gentha_default_development_secret_key_change_in_production'
+  rawSecret || 'gentha_default_development_secret_key_change_in_production'
 );
 
 export const COOKIE_NAME = 'gentha_admin_session';
