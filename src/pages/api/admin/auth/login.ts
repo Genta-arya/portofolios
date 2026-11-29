@@ -1,19 +1,28 @@
 import type { APIRoute } from 'astro';
+import { z } from 'zod';
 import { db } from '../../../../db';
 import { users } from '../../../../db/schema';
 import { eq } from 'drizzle-orm';
 import { verifyPassword, createSessionToken, COOKIE_NAME } from '../../../../lib/auth';
 
+const loginSchema = z.object({
+  email: z.string().email('Format email tidak valid'),
+  password: z.string().min(1, 'Password wajib diisi'),
+});
+
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const { email, password } = await request.json();
+    const body = await request.json();
+    const parsed = loginSchema.safeParse(body);
 
-    if (!email || !password) {
-      return new Response(JSON.stringify({ error: 'Email dan password wajib diisi' }), {
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: 'Email dan password wajib diisi dengan format yang valid' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
+
+    const { email, password } = parsed.data;
 
     const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
 
@@ -41,7 +50,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     cookies.set(COOKIE_NAME, token, {
       path: '/',
       httpOnly: true,
-      secure: false, // development & production friendly
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });
