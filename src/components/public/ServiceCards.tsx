@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { LayoutDashboard, Smartphone, Globe, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import PixelCard from '../reactbits/PixelCard';
 import DepthCarousel from '../reactbits/DepthCarousel';
 import ShinyText from '../reactbits/ShinyText';
@@ -67,6 +67,17 @@ export default function ServiceCards({ services }: ServiceCardsProps) {
   const { isLite } = useDisplayMode();
   const [currentActiveIndex, setCurrentActiveIndex] = useState(1); // Default fokus pada Web Application di tengah
 
+  const getServiceImage = (svc: ServiceItem) => {
+    const t = svc.title.toLowerCase();
+    if (t.includes('web') || svc.iconName === 'LayoutDashboard') {
+      return '/images/services/web-app.jpg';
+    }
+    if (t.includes('mobile') || svc.iconName === 'Smartphone') {
+      return '/images/services/mobile-app.jpg';
+    }
+    return '/images/services/landing-page.jpg';
+  };
+
   return (
     <section id="services" className="py-24 relative overflow-hidden max-w-full">
       {/* Ambient Aurora Glow behind Services - Clipped for mobile overflow safety */}
@@ -102,20 +113,12 @@ export default function ServiceCards({ services }: ServiceCardsProps) {
             {items.map((svc, idx) => {
               const isFeatured = svc.isPopular || svc.title.toLowerCase().includes('web') || idx === 1;
               const colSpan = idx === 1 ? 'lg:col-span-6' : 'lg:col-span-3';
-              const renderIcon = () => {
-                if (svc.title.toLowerCase().includes('web') || svc.iconName === 'LayoutDashboard') {
-                  return <LayoutDashboard className="w-6 h-6" />;
-                }
-                if (svc.title.toLowerCase().includes('mobile') || svc.iconName === 'Smartphone') {
-                  return <Smartphone className="w-6 h-6" />;
-                }
-                return <Globe className="w-6 h-6" />;
-              };
+              const imageSrc = getServiceImage(svc);
 
               return (
                 <div
                   key={svc.title}
-                  className={`relative rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 ${colSpan} ${
+                  className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ${colSpan} ${
                     isFeatured
                       ? 'bg-gradient-to-b from-[#180E30]/95 via-[#110A24]/95 to-[#0D0818]/95 border-2 border-purple-500/50 shadow-[0_15px_45px_rgba(139,92,246,0.25)]'
                       : 'bg-[#0D0818]/90 border border-purple-500/25 shadow-lg'
@@ -130,8 +133,14 @@ export default function ServiceCards({ services }: ServiceCardsProps) {
                   )}
 
                   <div className="flex flex-col flex-1">
-                    <div className="w-12 h-12 rounded-2xl bg-violet-950/40 border border-purple-500/30 flex items-center justify-center text-purple-300 mb-6 shadow-md shadow-purple-900/30">
-                      {renderIcon()}
+                    <div className="relative w-full h-40 sm:h-44 rounded-2xl overflow-hidden border border-purple-500/25 mb-5 bg-[#120924]">
+                      <img
+                        src={imageSrc}
+                        alt={svc.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0D0818]/80 via-transparent to-transparent pointer-events-none" />
                     </div>
 
                     <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">
@@ -189,17 +198,7 @@ export default function ServiceCards({ services }: ServiceCardsProps) {
             {items.map((svc, idx) => {
               const isFeatured = svc.isPopular || svc.title.toLowerCase().includes('web') || idx === 1;
               const isCurrentActive = idx === currentActiveIndex;
-
-              // Resolusi icon berdasarkan title atau iconName
-              const renderIcon = () => {
-                if (svc.title.toLowerCase().includes('web') || svc.iconName === 'LayoutDashboard') {
-                  return <LayoutDashboard className="w-6 h-6" />;
-                }
-                if (svc.title.toLowerCase().includes('mobile') || svc.iconName === 'Smartphone') {
-                  return <Smartphone className="w-6 h-6" />;
-                }
-                return <Globe className="w-6 h-6" />;
-              };
+              const imageSrc = getServiceImage(svc);
 
               return (
                 <div key={svc.title} className="h-full">
@@ -210,7 +209,7 @@ export default function ServiceCards({ services }: ServiceCardsProps) {
                     pixelSize={3.5}
                     speed={45}
                     alwaysSparkle={true}
-                    className={`relative group rounded-3xl p-7 sm:p-8 flex flex-col justify-between h-[510px] sm:h-[530px] transition-all duration-300 ${
+                    className={`relative group rounded-3xl p-6 sm:p-7 flex flex-col justify-between h-[560px] sm:h-[580px] transition-all duration-300 ${
                       isCurrentActive
                         ? 'bg-gradient-to-b from-[#180E30]/95 via-[#110A24]/95 to-[#0D0818]/95 border-2 border-purple-500/50 shadow-[0_20px_60px_rgba(139,92,246,0.35)]'
                         : 'bg-[#0D0818]/90 border border-purple-500/25 hover:border-purple-400/50 shadow-[0_12px_40px_rgba(0,0,0,0.6)]'
@@ -226,9 +225,15 @@ export default function ServiceCards({ services }: ServiceCardsProps) {
                     )}
 
                     <div className="flex flex-col flex-1 justify-start">
-                      {/* Icon Box */}
-                      <div className="w-12 h-12 rounded-2xl bg-violet-950/40 border border-purple-500/30 flex items-center justify-center text-purple-300 mb-6 group-hover:scale-110 group-hover:bg-purple-600/35 group-hover:text-purple-200 shadow-md shadow-purple-900/30 transition-all duration-300">
-                        {renderIcon()}
+                      {/* Service Illustration Banner */}
+                      <div className="relative w-full h-40 sm:h-44 rounded-2xl overflow-hidden border border-purple-500/25 mb-5 bg-[#120924] shadow-md shadow-purple-950/40">
+                        <img
+                          src={imageSrc}
+                          alt={svc.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0D0818]/80 via-transparent to-transparent pointer-events-none" />
                       </div>
 
                       {/* Title & Subtitle */}
