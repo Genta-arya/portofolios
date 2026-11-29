@@ -741,14 +741,31 @@ const shareUrl = `${resolvedSiteUrl}/article/${post.slug}`;
 
     // Attach click listener to all images inside article content (.article-prose)
     document.querySelectorAll('.article-prose img').forEach((img) => {
-      img.classList.add('cursor-zoom-in', 'hover:opacity-90', 'transition-opacity');
+      img.classList.add('cursor-zoom-in', 'hover:opacity-90', 'transition-opacity', 'select-none');
       img.setAttribute('title', 'Klik untuk melihat gambar penuh');
+      img.setAttribute('draggable', 'false');
+      img.style.webkitUserDrag = 'none';
+      img.addEventListener('contextmenu', (e) => e.preventDefault());
       img.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         openLightbox(img.src, img.alt);
       });
     });
+
+    // Anti-curi gambar & anti-copy pada cover, modal lightbox, dan konten artikel
+    [heroCoverContainer, heroCoverImg, lightboxImg].forEach((el) => {
+      if (!el) return;
+      el.setAttribute('draggable', 'false');
+      el.style.webkitUserDrag = 'none';
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+
+    if (articleContainer) {
+      articleContainer.style.userSelect = 'none';
+      articleContainer.style.webkitUserSelect = 'none';
+      articleContainer.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
 
     // Close button click
     if (lightboxCloseBtn) {
