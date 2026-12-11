@@ -134,7 +134,7 @@ export default function TipTapEditor({ content, onChange }: TipTapEditorProps) {
             .run();
         }
       } else {
-        alert(data.error || 'Gagal mengunggah gambar ke Cloudinary');
+        alert(data.error || 'Gagal mengunggah gambar ke Object Storage');
       }
     } catch {
       alert('Koneksi upload error saat mengunggah gambar.');
@@ -211,7 +211,7 @@ export default function TipTapEditor({ content, onChange }: TipTapEditorProps) {
           setAltText(file.name.replace(/\.[^/.]+$/, ''));
         }
       } else {
-        setModalUploadError(data.error || 'Gagal mengunggah gambar ke Cloudinary.');
+        setModalUploadError(data.error || 'Gagal mengunggah gambar ke Object Storage.');
       }
     } catch {
       setModalUploadError('Terjadi kesalahan jaringan saat mengunggah file.');

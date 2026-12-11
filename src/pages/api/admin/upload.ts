@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { uploadImageBuffer, deleteCloudinaryImage } from '../../../lib/cloudinary';
+import { uploadImageBuffer, deleteStorageImage } from '../../../lib/cloudinary';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
@@ -14,18 +14,18 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/svg+xml'];
     if (!allowedTypes.includes(file.type)) {
       return new Response(
-        JSON.stringify({ error: 'Format file tidak didukung. Gunakan JPG, PNG, WebP, GIF, atau AVIF.' }),
+        JSON.stringify({ error: 'Format file tidak didukung. Gunakan JPG, PNG, WebP, GIF, AVIF, atau SVG.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    const maxSizeBytes = 5 * 1024 * 1024; // 5 MB
+    const maxSizeBytes = 10 * 1024 * 1024; // 10 MB
     if (file.size > maxSizeBytes) {
       return new Response(
-        JSON.stringify({ error: 'Ukuran file maksimal adalah 5 MB.' }),
+        JSON.stringify({ error: 'Ukuran file maksimal adalah 10 MB.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -33,22 +33,22 @@ export const POST: APIRoute = async ({ request }) => {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const result = await uploadImageBuffer(buffer, folder);
+    const result = await uploadImageBuffer(buffer, folder, file.type, file.name);
 
     return new Response(JSON.stringify({ success: true, ...result }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (error: any) {
-    console.error('Cloudinary upload error:', error);
+    console.error('Object Storage upload error:', error);
     return new Response(
-      JSON.stringify({ error: error.message || 'Gagal mengunggah gambar ke Cloudinary' }),
+      JSON.stringify({ error: error.message || 'Gagal mengunggah gambar ke Object Storage' }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     );
   }
 };
 
-export const DELETE: APIRoute = async ({ request, url }) => {
+export const DELETE: APIRoute = async ({ url }) => {
   try {
     const publicId = url.searchParams.get('public_id');
 
@@ -59,7 +59,7 @@ export const DELETE: APIRoute = async ({ request, url }) => {
       });
     }
 
-    const success = await deleteCloudinaryImage(publicId);
+    const success = await deleteStorageImage(publicId);
     return new Response(JSON.stringify({ success }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },

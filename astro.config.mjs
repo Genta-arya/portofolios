@@ -8,9 +8,14 @@ const isVercel = Boolean(process.env.VERCEL);
 
 // https://astro.build/config
 export default defineConfig({
-  site: process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://mgentaarya.my.id',
+  site: process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : (process.env.PUBLIC_SITE_URL || 'https://mgentaaryap.my.id'),
   output: 'server',
   adapter: isVercel ? vercel() : node({ mode: 'standalone' }),
+  security: {
+    checkOrigin: false,
+  },
   integrations: [
     react(),
   ],

@@ -171,7 +171,7 @@ export default function ProjectManager({ initialProjects }: ProjectManagerProps)
           thumbnailPublicId: data.public_id,
         });
       } else {
-        alert(data.error || 'Upload gambar ke Cloudinary gagal');
+        alert(data.error || 'Upload gambar ke Object Storage gagal');
       }
     } catch {
       alert('Koneksi upload error');

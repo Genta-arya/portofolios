@@ -76,7 +76,7 @@ export default function BlogForm({ initialData, categories = [] }: BlogFormProps
           coverImagePublicId: data.public_id,
         });
       } else {
-        alert(data.error || 'Gagal mengunggah cover ke Cloudinary');
+        alert(data.error || 'Gagal mengunggah cover ke Object Storage');
       }
     } catch {
       alert('Koneksi upload error');
